@@ -13,7 +13,7 @@
 
 | 文件 | 内容 | 负责人 |
 |------|------|--------|
-| `index.html` | 主页 — 项目总览、应用场景、团队介绍 | 马敏楠（组长） |
+| `index.html` | 主页 — 项目总览、应用场景、团队介绍 | 马敏楠 |
 | `principles.html` | 原理页 — PQRST波形图解、四分类说明 | 车赵阳 |
 | `models.html` | 模型页 — 三种架构对比表格与Chart.js可视化 | 谭正琪 |
 | `demo.html` | 演示页 — Canvas实时ECG波形 + Web Audio心跳 | 林世矾 |
