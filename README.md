@@ -13,11 +13,11 @@
 
 | 文件 | 内容 | 负责人 |
 |------|------|--------|
-| `index.html` | 主页 — 项目总览、应用场景、团队介绍 | 成员A |
-| `principles.html` | 原理页 — PQRST波形图解、四分类说明 | 成员B |
-| `models.html` | 模型页 — 三种架构对比表格与Chart.js可视化 | 成员C |
-| `demo.html` | 演示页 — Canvas实时ECG波形 + Web Audio心跳 | 成员D |
-| `data.html` | 数据页 — 天池数据集说明与类别分布可视化 | 成员E |
+| `index.html` | 主页 — 项目总览、应用场景、团队介绍 | 马敏楠（组长） |
+| `principles.html` | 原理页 — PQRST波形图解、四分类说明 | 车赵阳 |
+| `models.html` | 模型页 — 三种架构对比表格与Chart.js可视化 | 谭正琪 |
+| `demo.html` | 演示页 — Canvas实时ECG波形 + Web Audio心跳 | 林世矾 |
+| `data.html` | 数据页 — 天池数据集说明与类别分布可视化 | 邓卓 |
 
 ## 技术栈
 
