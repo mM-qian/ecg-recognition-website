@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全息演示 &#899 神经接口</title>
+  <link rel="stylesheet" href="css/global.css">
+  <style>
+    .demo-layout { display: grid; grid-template-columns: 1fr 360px; gap: 28px; margin-top: 32px; }
+    .canvas-container canvas { width: 100%; height: 310px; display: block; }
+    .monitor-label { position: absolute; top: 14px; left: 20px; color: var(--neon-green); font-size: 0.78rem; font-family: var(--font-mono); letter-spacing: 1px; }
+    .monitor-bpm { position: absolute; top: 14px; right: 20px; color: var(--neon-green); font-size: 1.1rem; font-weight: bold; font-family: var(--font-mono); }
+
+    .control-panel { display: flex; flex-direction: column; gap: 18px; }
+    .ctrl-group { background: var(--cyber-glass); backdrop-filter: blur(10px); border-radius: var(--radius-lg); padding: 20px; border: 1px solid var(--glass-border); }
+    .ctrl-group h4 { font-size: 0.88rem; margin-bottom: 12px; color: var(--neon-cyan); letter-spacing: 1px; font-family: var(--font-mono); }
+
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-chip {
+      padding: 8px 16px; border-radius: 4px;
+      border: 1px solid var(--glass-border);
+      background: transparent; color: var(--text-secondary);
+      cursor: pointer; font-size: 0.82rem; font-weight: 500;
+      transition: all var(--transition);
+      letter-spacing: 1px;
+    }
+    .btn-chip:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+    .btn-chip.active { background: rgba(0,229,255,0.12); color: var(--neon-cyan); border-color: rgba(0,229,255,0.5); box-shadow: 0 0 12px rgba(0,229,255,0.15); }
+
+    .btn-play-lg {
+      width: 100%; padding: 16px; font-size: 1.05rem; font-weight: 700;
+      border-radius: 4px; border: none; cursor: pointer; transition: all var(--transition);
+      letter-spacing: 2px;
+    }
+    .btn-play-lg.play { background: rgba(0,255,65,0.15); color: var(--neon-green); border: 1px solid rgba(0,255,65,0.3); }
+    .btn-play-lg.pause { background: rgba(255,171,0,0.15); color: var(--neon-amber); border: 1px solid rgba(255,171,0,0.3); }
+    .btn-play-lg:hover { transform: translateY(-2px); box-shadow: 0 0 24px rgba(0,255,65,0.15); }
+
+    .bpm-value { font-size: 3.5rem; font-weight: 800; line-height: 1;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-green));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .bpm-unit { font-size: 0.85rem; color: var(--text-secondary); font-family: var(--font-mono); }
+
+    .result-display { padding: 16px; border-radius: var(--radius); text-align: center; border: 1px solid var(--glass-border); margin-top: 8px; }
+    .result-label { font-size: 0.78rem; color: var(--text-dim); font-family: var(--font-mono); letter-spacing: 1px; }
+    .result-value { font-size: 1.4rem; font-weight: 700; }
+
+    .volume-bar-container { display: flex; align-items: end; gap: 2px; height: 44px; margin-top: 8px; }
+    .volume-bar { flex: 1; background: var(--neon-cyan); border-radius: 2px; transition: height 0.08s; min-width: 3px; box-shadow: 0 0 6px rgba(0,229,255,0.4); }
+
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--text-secondary); font-family: var(--font-mono); }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    @media (max-width: 900px) { .demo-layout { grid-template-columns: 1fr; } .canvas-container canvas { height: 220px; } }
+    @media (max-width: 768px) { .btn-chip { padding: 6px 12px; font-size: 0.75rem; } .bpm-value { font-size: 2.8rem; } }
+  </style>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo">
+      <svg class="heart-icon" viewBox="0 0 28 28"><path d="M14 24S4 18 4 11a5 5 0 0 1 9-3.7A5 5 0 0 1 24 11c0 7-10 13-10 13z" fill="#ff4081"/></svg>
+      ECG&#x25B7;神经接口
+    </a>
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">&#x2395; 首页</a></li>
+      <li><a href="principles.html">&#x2609; 原理</a></li>
+      <li><a href="models.html">&#x2606; 模型</a></li>
+      <li><a href="demo.html" class="active">&#x25B6; 演示</a></li>
+      <li><a href="data.html">&#x2261; 数据</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page-container" style="padding-top:100px;">
+
+  <h1 class="section-title">全息ECG波形演示</h1>
+  <p class="section-subtitle">Canvas实时波形渲染 + Web Audio量子脉冲 + AI分类模拟</p>
+
+  <div class="demo-layout">
+    <div>
+      <div class="canvas-container" style="position:relative;">
+        <span class="monitor-label">LEAD_II :: MONITOR</span>
+        <span class="monitor-bpm" id="monitorBPM">72 BPM</span>
+        <canvas id="ecgCanvas"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-dot" style="background:#00ff41;box-shadow:0 0 6px #00ff41;"></span>NORMAL</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#ff4081;box-shadow:0 0 6px #ff4081;"></span>AF</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#ffab00;box-shadow:0 0 6px #ffab00;"></span>OTHER</div>
+        <div class="legend-item"><span class="legend-dot" style="background:#b388ff;box-shadow:0 0 6px #b388ff;"></span>NOISE</div>
+      </div>
+    </div>
+
+    <div class="control-panel">
+      <div class="ctrl-group">
+        <h4>[ 波形模式 ]</h4>
+        <div class="btn-row">
+          <button class="btn-chip active" onclick="switchWave(0, this)">正常</button>
+          <button class="btn-chip" onclick="switchWave(1, this)">房颤</button>
+          <button class="btn-chip" onclick="switchWave(2, this)">其他异常</button>
+          <button class="btn-chip" onclick="switchWave(3, this)">噪声</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group" style="text-align:center;">
+        <h4>[ 节律控制 ]</h4>
+        <div style="margin:16px 0;">
+          <div class="bpm-value" id="bpmDisplay">72</div>
+          <div class="bpm-unit">BEATS_PER_MIN</div>
+        </div>
+        <button class="btn-play-lg play" id="btnPlayPause" onclick="togglePlay()">&#x25B6; INIT_SEQUENCE</button>
+        <div style="margin-top:14px;display:flex;align-items:center;justify-content:center;gap:10px;">
+          <span style="font-size:0.78rem;color:var(--text-dim);font-family:var(--font-mono);">BPM:</span>
+          <input type="range" id="bpmSlider" min="40" max="180" value="72" oninput="updateBPM(this.value)" style="flex:1;accent-color:#00e5ff;">
+          <span style="font-size:0.78rem;color:var(--neon-cyan);font-family:var(--font-mono);" id="bpmLabel">72</span>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <h4>[ AI诊断矩阵 ]</h4>
+        <div class="result-display" id="resultDisplay">
+          <div class="result-label">// CURRENT_DIAGNOSIS</div>
+          <div class="result-value" style="color:#00ff41;">正常心律</div>
+        </div>
+        <p style="font-size:0.78rem;color:var(--text-dim);margin-top:8px;text-align:center;font-family:var(--font-mono);">
+          CONFIDENCE: <span style="color:var(--neon-cyan);" id="confidenceDisplay">97.3%</span>
+        </p>
+      </div>
+
+      <div class="ctrl-group">
+        <h4>[ 脉冲可视化 ]</h4>
+        <div class="volume-bar-container" id="volumeBars"></div>
+        <p style="font-size:0.75rem;color:var(--text-dim);margin-top:6px;text-align:center;font-family:var(--font-mono);">&#x2665; PULSE_DETECTED</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <p style="font-family:var(--font-mono);color:var(--neon-cyan);">// NODE_D :: 演示模块</p>
+</footer>
+
+<script src="js/nav.js"></script>
+<script src="js/ecg-canvas.js"></script>
+<script src="js/audio.js"></script>
+</body>
+</html>

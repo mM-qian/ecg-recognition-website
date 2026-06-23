@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>神经网络矩阵 &#899 模型对比</title>
+  <link rel="stylesheet" href="css/global.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    .radar-container { max-width: 550px; margin: 32px auto; }
+    .bar-container { max-width: 650px; margin: 32px auto; }
+    .arch-diagram { text-align: center; margin: 20px 0; }
+    .arch-diagram svg { max-width: 100%; border-radius: var(--radius); }
+    .highlight-text { color: var(--neon-cyan); font-weight: 600; }
+    .conclusion-box ul { padding-left: 20px; line-height: 2.2; }
+    .conclusion-box li { color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo">
+      <svg class="heart-icon" viewBox="0 0 28 28"><path d="M14 24S4 18 4 11a5 5 0 0 1 9-3.7A5 5 0 0 1 24 11c0 7-10 13-10 13z" fill="#ff4081"/></svg>
+      ECG&#x25B7;神经接口
+    </a>
+    <button class="menu-toggle" id="menuToggle">&#9776;</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html">&#x2395; 首页</a></li>
+      <li><a href="principles.html">&#x2609; 原理</a></li>
+      <li><a href="models.html" class="active">&#x2606; 模型</a></li>
+      <li><a href="demo.html">&#x25B6; 演示</a></li>
+      <li><a href="data.html">&#x2261; 数据</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page-container" style="padding-top:100px;">
+
+  <h1 class="section-title">神经网络架构对比</h1>
+  <p class="section-subtitle">1D-CNN / BiLSTM / ResNet-1D 三重架构性能全息扫描</p>
+
+  <h2 style="font-size:1.4rem;color:var(--neon-cyan);letter-spacing:1px;">[ 参数矩阵 ]</h2>
+  <table class="compare-table">
+    <thead>
+      <tr><th>对比维度</th><th>1D-CNN</th><th>BiLSTM</th><th>ResNet-1D</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>输入形式</strong></td><td>固定长度ECG信号 (N,1,L)</td><td>时序序列 (N,L,1)</td><td>固定长度序列 (N,1,L)</td></tr>
+      <tr><td><strong>核心机制</strong></td><td>一维卷积核滑动提取局部模式</td><td>门控循环（遗忘/输入/输出门）</td><td>残差连接每2层一个残差块</td></tr>
+      <tr><td><strong>层数</strong></td><td>3-5层卷积</td><td>2层双向LSTM</td><td>18层 (ResNet-18)</td></tr>
+      <tr><td><strong>参数量</strong></td><td>~15万</td><td>~25万</td><td>~28万</td></tr>
+      <tr><td><strong>长程依赖</strong></td><td>弱（局部感受野）</td><td>强（记忆单元）</td><td>中等（残差缓解梯度消失）</td></tr>
+      <tr><td><strong>训练速度</strong></td><td>快（并行卷积）</td><td>慢（时序递归）</td><td>中等（可并行）</td></tr>
+      <tr><td><strong>适用场景</strong></td><td>波形模式匹配</td><td>RR间期长程分析</td><td>高精度深层特征</td></tr>
+      <tr><td><strong>预估准确率</strong></td><td>~86-90%</td><td>~87-91%</td><td>~89-93%</td></tr>
+    </tbody>
+  </table>
+
+  <h2 style="font-size:1.4rem;color:var(--neon-cyan);letter-spacing:1px;margin-top:48px;">[ 架构拓扑 (点击展开) ]</h2>
+
+  <div class="card model-card" onclick="toggleCard(this)">
+    <h3><span style="color:#00e5ff;">&#x25C6; 1D-CNN</span> 一维卷积神经网络 <span class="expand-icon">&#x25BC;</span></h3>
+    <div class="model-detail">
+      <div class="arch-diagram">
+        <svg viewBox="0 0 680 160" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="40" width="75" height="90" rx="4" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.3)" stroke-width="1.5"/>
+          <text x="47" y="80" text-anchor="middle" font-size="11" fill="#00e5ff">ECG信号</text>
+          <text x="47" y="100" text-anchor="middle" font-size="9" fill="#8899b4">(1, 2000)</text>
+          <text x="47" y="54" text-anchor="middle" font-size="8" fill="#556680">INPUT</text>
+          <text x="125" y="85" font-size="18" fill="#556680">&#8594;</text>
+          <rect x="150" y="32" width="85" height="55" rx="4" fill="rgba(0,229,255,0.05)" stroke="rgba(0,229,255,0.2)" stroke-width="1.5"/>
+          <text x="192" y="60" text-anchor="middle" font-size="10" fill="#00e5ff">Conv1D</text>
+          <text x="192" y="76" text-anchor="middle" font-size="8" fill="#8899b4">k=32 f=5</text>
+          <text x="240" y="60" font-size="16" fill="#556680">&#8594;</text>
+          <rect x="258" y="36" width="42" height="46" rx="3" fill="rgba(0,255,65,0.06)" stroke="rgba(0,255,65,0.2)" stroke-width="1.5"/>
+          <text x="279" y="63" text-anchor="middle" font-size="8" fill="#00ff41">ReLU+Pool</text>
+          <text x="305" y="60" font-size="16" fill="#556680">&#8594;</text>
+          <rect x="320" y="32" width="80" height="55" rx="4" fill="rgba(0,229,255,0.05)" stroke="rgba(0,229,255,0.2)" stroke-width="1.5"/>
+          <text x="360" y="60" text-anchor="middle" font-size="10" fill="#00e5ff">Conv1D</text>
+          <text x="360" y="76" text-anchor="middle" font-size="8" fill="#8899b4">k=64 f=3</text>
+          <text x="405" y="60" font-size="16" fill="#556680">&#8594;</text>
+          <rect x="418" y="36" width="42" height="46" rx="3" fill="rgba(0,255,65,0.06)" stroke="rgba(0,255,65,0.2)" stroke-width="1.5"/>
+          <text x="439" y="63" text-anchor="middle" font-size="8" fill="#00ff41">ReLU+Pool</text>
+          <text x="465" y="60" font-size="16" fill="#556680">&#8594;</text>
+          <rect x="480" y="50" width="60" height="45" rx="4" fill="rgba(255,171,0,0.06)" stroke="rgba(255,171,0,0.25)" stroke-width="1.5"/>
+          <text x="510" y="74" text-anchor="middle" font-size="9" fill="#ffab00">Flatten</text>
+          <text x="510" y="88" text-anchor="middle" font-size="8" fill="#ffab00">Dense</text>
+          <text x="545" y="72" font-size="16" fill="#556680">&#8594;</text>
+          <rect x="560" y="58" width="55" height="38" rx="4" fill="rgba(0,229,255,0.08)" stroke="#00ff41" stroke-width="2"/>
+          <text x="587" y="82" text-anchor="middle" font-size="10" fill="#00ff41">OUTPUT</text>
+          <text x="340" y="130" text-anchor="middle" font-size="10" fill="#556680">3层卷积 &bull; 训练最快 &bull; 适合实时推理</text>
+        </svg>
+      </div>
+      <p style="color:var(--text-secondary);">1D-CNN通过一维卷积核沿时间轴滑动提取局部模式，配合最大池化降采样。优势是计算效率高，可并行计算，参数量最小，适合移动端部署。</p>
+    </div>
+  </div>
+
+  <div class="card model-card" onclick="toggleCard(this)">
+    <h3><span style="color:#b388ff;">&#x25C6; BiLSTM</span> 双向长短期记忆网络 <span class="expand-icon">&#x25BC;</span></h3>
+    <div class="model-detail">
+      <div class="arch-diagram">
+        <svg viewBox="0 0 680 140" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="30" width="75" height="85" rx="4" fill="rgba(179,136,255,0.08)" stroke="rgba(179,136,255,0.3)" stroke-width="1.5"/>
+          <text x="47" y="65" text-anchor="middle" font-size="11" fill="#b388ff">ECG序列</text>
+          <text x="47" y="85" text-anchor="middle" font-size="9" fill="#8899b4">(2000, 1)</text>
+          <text x="120" y="72" font-size="18" fill="#556680">&#8594;</text>
+          <rect x="140" y="20" width="95" height="55" rx="4" fill="rgba(179,136,255,0.05)" stroke="rgba(179,136,255,0.2)" stroke-width="1.5"/>
+          <text x="187" y="45" text-anchor="middle" font-size="10" fill="#b388ff">BiLSTM</text>
+          <text x="187" y="62" text-anchor="middle" font-size="8" fill="#8899b4">units=128</text>
+          <text x="240" y="47" font-size="16" fill="#556680">&#8594;</text>
+          <rect x="260" y="23" width="90" height="50" rx="4" fill="rgba(179,136,255,0.05)" stroke="rgba(179,136,255,0.2)" stroke-width="1.5"/>
+          <text x="305" y="47" text-anchor="middle" font-size="10" fill="#b388ff">BiLSTM</text>
+          <text x="305" y="62" text-anchor="middle" font-size="8" fill="#8899b4">units=64</text>
+          <text x="355" y="48" font-size="16" fill="#556680">&#8594;</text>
+          <rect x="380" y="55" width="12" height="25" rx="2" fill="#b388ff" opacity="0.5"/>
+          <rect x="394" y="55" width="12" height="25" rx="2" fill="#b388ff" opacity="0.4"/>
+          <rect x="408" y="55" width="12" height="25" rx="2" fill="#b388ff" opacity="0.3"/>
+          <text x="420" y="95" text-anchor="middle" font-size="7" fill="#556680">记忆单元</text>
+          <text x="450" y="67" font-size="16" fill="#556680">&#8594;</text>
+          <rect x="468" y="53" width="60" height="40" rx="4" fill="rgba(255,171,0,0.06)" stroke="rgba(255,171,0,0.25)" stroke-width="1.5"/>
+          <text x="498" y="77" text-anchor="middle" font-size="9" fill="#ffab00">Dense</text>
+          <text x="533" y="73" font-size="16" fill="#556680">&#8594;</text>
+          <rect x="550" y="58" width="48" height="35" rx="4" fill="rgba(179,136,255,0.08)" stroke="#00ff41" stroke-width="2"/>
+          <text x="574" y="80" text-anchor="middle" font-size="10" fill="#00ff41">OUT</text>
+          <text x="340" y="120" text-anchor="middle" font-size="10" fill="#556680">门控机制 &bull; 长程依赖好 &bull; 适合RR间期分析</text>
+        </svg>
+      </div>
+      <p style="color:var(--text-secondary);">双向LSTM通过门控机制保持长期时序依赖，能够捕捉RR间期不规则变化 &mdash; 对房颤检测尤为重要。但递归结构导致训练和推理速度较慢。</p>
+    </div>
+  </div>
+
+  <div class="card model-card" onclick="toggleCard(this)">
+    <h3><span style="color:#ff4081;">&#x25C6; ResNet-1D</span> 残差网络（一维版本） <span class="expand-icon">&#x25BC;</span></h3>
+    <div class="model-detail">
+      <div class="arch-diagram">
+        <svg viewBox="0 0 680 160" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="40" width="75" height="85" rx="4" fill="rgba(255,64,129,0.08)" stroke="rgba(255,64,129,0.3)" stroke-width="1.5"/>
+          <text x="47" y="75" text-anchor="middle" font-size="11" fill="#ff4081">ECG信号</text>
+          <text x="47" y="95" text-anchor="middle" font-size="9" fill="#8899b4">(1, 2000)</text>
+          <text x="115" y="82" font-size="18" fill="#556680">&#8594;</text>
+          <rect x="135" y="33" width="60" height="50" rx="4" fill="rgba(255,64,129,0.05)" stroke="rgba(255,64,129,0.2)" stroke-width="1.5"/>
+          <text x="165" y="56" text-anchor="middle" font-size="9" fill="#ff4081">ResBlock1</text>
+          <text x="165" y="71" text-anchor="middle" font-size="7" fill="#556680">Conv+BN+ReLU</text>
+          <text x="200" y="58" font-size="14" fill="#556680">&#8594;</text>
+          <rect x="215" y="36" width="55" height="48" rx="4" fill="rgba(255,64,129,0.05)" stroke="rgba(255,64,129,0.2)" stroke-width="1.5"/>
+          <text x="242" y="64" text-anchor="middle" font-size="9" fill="#ff4081">Block2</text>
+          <text x="275" y="60" font-size="14" fill="#556680">&#8594;</text>
+          <rect x="290" y="38" width="52" height="44" rx="4" fill="rgba(255,64,129,0.05)" stroke="rgba(255,64,129,0.2)" stroke-width="1.5"/>
+          <text x="316" y="64" text-anchor="middle" font-size="9" fill="#ff4081">Block3</text>
+          <text x="347" y="60" font-size="14" fill="#556680">&#8594;</text>
+          <rect x="362" y="48" width="55" height="45" rx="4" fill="rgba(179,136,255,0.06)" stroke="rgba(179,136,255,0.25)" stroke-width="1.5"/>
+          <text x="389" y="74" text-anchor="middle" font-size="8" fill="#b388ff">GAP</text>
+          <text x="422" y="70" font-size="14" fill="#556680">&#8594;</text>
+          <rect x="438" y="55" width="55" height="42" rx="4" fill="rgba(255,171,0,0.06)" stroke="rgba(255,171,0,0.25)" stroke-width="1.5"/>
+          <text x="465" y="80" text-anchor="middle" font-size="9" fill="#ffab00">Dense</text>
+          <text x="498" y="76" font-size="14" fill="#556680">&#8594;</text>
+          <rect x="514" y="58" width="50" height="38" rx="4" fill="rgba(255,64,129,0.08)" stroke="#00ff41" stroke-width="2"/>
+          <text x="539" y="82" text-anchor="middle" font-size="10" fill="#00ff41">OUT</text>
+          <path d="M 165 38 L 165 22 L 316 22 L 316 38" stroke="#00e5ff" stroke-width="1.5" fill="none" stroke-dasharray="4,3"/>
+          <text x="240" y="18" text-anchor="middle" font-size="8" fill="#00e5ff">残差连接 (跳跃连接)</text>
+          <text x="340" y="130" text-anchor="middle" font-size="10" fill="#556680">18层 &bull; 残差缓解梯度消失 &bull; 精度最高</text>
+        </svg>
+      </div>
+      <p style="color:var(--text-secondary);">1D-ResNet通过残差连接将浅层特征直接传递到深层，允许构建更深网络，在ECG分类中同时利用低层波形特征和高层语义特征，通常取得最优精度。</p>
+    </div>
+  </div>
+
+  <h2 style="font-size:1.4rem;color:var(--neon-cyan);letter-spacing:1px;margin-top:48px;">[ 性能雷达扫描 ]</h2>
+  <div class="radar-container"><canvas id="radarChart"></canvas></div>
+
+  <h2 style="font-size:1.4rem;color:var(--neon-cyan);letter-spacing:1px;">[ 准确率对比 ]</h2>
+  <div class="bar-container"><canvas id="barChart"></canvas></div>
+
+  <div class="conclusion-box">
+    <h3>&#x25B6; 模型选型建议</h3>
+    <ul>
+      <li><span class="highlight-text">边缘端部署 / 实时推理：</span>推荐 1D-CNN，参数量最小（15万），推理速度最快，适合可穿戴设备本地计算。</li>
+      <li><span class="highlight-text">RR间期精准分析 / 房颤检测：</span>推荐 BiLSTM，门控机制捕捉长程RR间期不规则变化模式。</li>
+      <li><span class="highlight-text">追求最高精度 / 医院辅助诊断：</span>推荐 ResNet-1D（18层），残差结构保证深层网络可训练性，达到最优分类准确率。</li>
+      <li><span class="highlight-text">生产部署建议：</span>可使用知识蒸馏将ResNet知识迁移至CNN，兼顾精度与推理效率。</li>
+    </ul>
+  </div>
+
+  <div style="text-align:center;margin:48px 0;">
+    <a href="demo.html" class="btn btn-primary">&#x25B6; 启动全息演示</a>
+  </div>
+</div>
+
+<footer class="footer">
+  <p style="font-family:var(--font-mono);color:var(--neon-cyan);">// NODE_C :: 模型模块</p>
+</footer>
+
+<script src="js/nav.js"></script>
+<script src="js/models-compare.js"></script>
+</body>
+</html>

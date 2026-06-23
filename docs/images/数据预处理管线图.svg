@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#05050a"/><stop offset="100%" stop-color="#0a0a16"/></linearGradient>
+    <linearGradient id="cyanGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#00ff41"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="2" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+
+  <rect width="1100" height="600" fill="url(#bg)"/>
+  <g opacity="0.03">
+    <line x1="0" y1="40" x2="1100" y2="40" stroke="#00e5ff"/><line x1="0" y1="80" x2="1100" y2="80" stroke="#00e5ff"/>
+    <line x1="0" y1="120" x2="1100" y2="120" stroke="#00e5ff"/><line x1="0" y1="160" x2="1100" y2="160" stroke="#00e5ff"/>
+    <line x1="0" y1="200" x2="1100" y2="200" stroke="#00e5ff"/><line x1="0" y1="240" x2="1100" y2="240" stroke="#00e5ff"/>
+    <line x1="0" y1="280" x2="1100" y2="280" stroke="#00e5ff"/><line x1="0" y1="320" x2="1100" y2="320" stroke="#00e5ff"/>
+    <line x1="0" y1="360" x2="1100" y2="360" stroke="#00e5ff"/><line x1="0" y1="400" x2="1100" y2="400" stroke="#00e5ff"/>
+    <line x1="0" y1="440" x2="1100" y2="440" stroke="#00e5ff"/><line x1="0" y1="480" x2="1100" y2="480" stroke="#00e5ff"/>
+  </g>
+
+  <text x="550" y="50" text-anchor="middle" font-size="22" fill="#00e5ff" font-weight="bold" font-family="Courier New,monospace" filter="url(#glow)">ECG数据预处理管线 (Data Pipeline)</text>
+  <line x1="350" y1="60" x2="750" y2="60" stroke="url(#cyanGrad)" stroke-width="1"/>
+
+  <!-- ============ PIPELINE STEPS ============ -->
+
+  <!-- Step 1 -->
+  <rect x="40" y="100" width="180" height="120" rx="8" fill="rgba(0,229,255,0.04)" stroke="rgba(0,229,255,0.3)" stroke-width="1.5"/>
+  <circle cx="130" cy="128" r="18" fill="rgba(0,229,255,0.12)" stroke="rgba(0,229,255,0.3)"/>
+  <text x="130" y="134" text-anchor="middle" font-size="14" fill="#00e5ff" font-weight="bold" font-family="Courier New,monospace">1</text>
+  <text x="130" y="168" text-anchor="middle" font-size="12" fill="#00e5ff" font-weight="bold" font-family="Courier New,monospace">数据加载</text>
+  <text x="130" y="188" text-anchor="middle" font-size="9" fill="#8899b4" font-family="sans-serif">读取CSV文件</text>
+  <text x="130" y="204" text-anchor="middle" font-size="9" fill="#8899b4" font-family="sans-serif">解析信号数组与标签</text>
+
+  <text x="235" y="160" font-size="22" fill="#00e5ff">&#x25B8;</text>
+
+  <!-- Step 2 -->
+  <rect x="260" y="100" width="180" height="120" rx="8" fill="rgba(179,136,255,0.04)" stroke="rgba(179,136,255,0.3)" stroke-width="1.5"/>
+  <circle cx="350" cy="128" r="18" fill="rgba(179,136,255,0.12)" stroke="rgba(179,136,255,0.3)"/>
+  <text x="350" y="134" text-anchor="middle" font-size="14" fill="#b388ff" font-weight="bold" font-family="Courier New,monospace">2</text>
+  <text x="350" y="168" text-anchor="middle" font-size="12" fill="#b388ff" font-weight="bold" font-family="Courier New,monospace">信号预处理</text>
+  <text x="350" y="188" text-anchor="middle" font-size="9" fill="#8899b4" font-family="sans-serif">去基线漂移</text>
+  <text x="350" y="204" text-anchor="middle" font-size="9" fill="#8899b4" font-family="sans-serif">带通滤波(0.5-40Hz)</text>
+
+  <text x="455" y="160" font-size="22" fill="#b388ff">&#x25B8;</text>
+
+  <!-- Step 3 -->
+  <rect x="480" y="100" width="180" height="120" rx="8" fill="rgba(255,64,129,0.04)" stroke="rgba(255,64,129,0.3)" stroke-width="1.5"/>
+  <circle cx="570" cy="128" r="18" fill="rgba(255,64,129,0.12)" stroke="rgba(255,64,129,0.3)"/>
+  <text x="570" y="134" text-anchor="middle" font-size="14" fill="#ff4081" font-weight="bold" font-family="Courier New,monospace">3</text>
+  <text x="570" y="168" text-anchor="middle" font-size="12" fill="#ff4081" font-weight="bold" font-family="Courier New,monospace">标准化</text>
+  <text x="570" y="188" text-anchor="middle" font-size="9" fill="#8899b4" font-family="sans-serif">Z-score归一化</text>
+  <text x="570" y="204" text-anchor="middle" font-size="9" fill="#8899b4" font-family="sans-serif">均值=0, 方差=1</text>
+
+  <text x="675" y="160" font-size="22" fill="#ff4081">&#x25B8;</text>
+
+  <!-- Step 4 -->
+  <rect x="700" y="100" width="180" height="120" rx="8" fill="rgba(255,171,0,0.04)" stroke="rgba(255,171,0,0.3)" stroke-width="1.5"/>
+  <circle cx="790" cy="128" r="18" fill="rgba(255,171,0,0.12)" stroke="rgba(255,171,0,0.3)"/>
+  <text x="790" y="134" text-anchor="middle" font-size="14" fill="#ffab00" font-weight="bold" font-family="Courier New,monospace">4</text>
+  <text x="790" y="168" text-anchor="middle" font-size="12" fill="#ffab00" font-weight="bold" font-family="Courier New,monospace">类别均衡</text>
+  <text x="790" y="188" text-anchor="middle" font-size="9" fill="#8899b4" font-family="sans-serif">SMOTE过采样</text>
+  <text x="790" y="204" text-anchor="middle" font-size="9" fill="#8899b4" font-family="sans-serif">+ 加权损失函数</text>
+
+  <text x="895" y="160" font-size="22" fill="#ffab00">&#x25B8;</text>
+
+  <!-- Step 5 -->
+  <rect x="920" y="100" width="140" height="120" rx="8" fill="rgba(0,255,65,0.04)" stroke="rgba(0,255,65,0.4)" stroke-width="2"/>
+  <circle cx="990" cy="128" r="18" fill="rgba(0,255,65,0.12)" stroke="rgba(0,255,65,0.4)"/>
+  <text x="990" y="134" text-anchor="middle" font-size="14" fill="#00ff41" font-weight="bold" font-family="Courier New,monospace">5</text>
+  <text x="990" y="168" text-anchor="middle" font-size="12" fill="#00ff41" font-weight="bold" font-family="Courier New,monospace">模型训练</text>
+  <text x="990" y="188" text-anchor="middle" font-size="9" fill="#8899b4" font-family="sans-serif">多网络架构</text>
+  <text x="990" y="204" text-anchor="middle" font-size="9" fill="#8899b4" font-family="sans-serif">对比训练评估</text>
+
+  <!-- ============ SMOTE COMPARISON ============ -->
+  <line x1="40" y1="250" x2="1060" y2="250" stroke="rgba(0,229,255,0.1)" stroke-width="1"/>
+
+  <text x="550" y="280" text-anchor="middle" font-size="15" fill="#00e5ff" font-weight="bold" font-family="Courier New,monospace">[ SMOTE过采样对比 ]</text>
+
+  <!-- Before -->
+  <rect x="100" y="305" width="400" height="170" rx="8" fill="rgba(255,64,129,0.02)" stroke="rgba(255,64,129,0.15)" stroke-width="1"/>
+  <text x="300" y="332" text-anchor="middle" font-size="13" fill="#ff4081" font-weight="bold" font-family="Courier New,monospace">&#x26A0; 处理前 — 类别严重不平衡</text>
+
+  <rect x="140" y="352" width="60" height="100" fill="rgba(0,255,65,0.6)" rx="3"/>
+  <text x="170" y="345" text-anchor="middle" font-size="9" fill="#00ff41" font-family="Courier New,monospace">6000</text>
+  <text x="170" y="465" text-anchor="middle" font-size="8" fill="#8899b4" font-family="sans-serif">NORMAL</text>
+
+  <rect x="220" y="372" width="60" height="80" fill="rgba(255,64,129,0.6)" rx="3"/>
+  <text x="250" y="365" text-anchor="middle" font-size="9" fill="#ff4081" font-family="Courier New,monospace">1500</text>
+  <text x="250" y="465" text-anchor="middle" font-size="8" fill="#8899b4" font-family="sans-serif">AF</text>
+
+  <rect x="300" y="378" width="60" height="74" fill="rgba(255,171,0,0.6)" rx="3"/>
+  <text x="330" y="371" text-anchor="middle" font-size="9" fill="#ffab00" font-family="Courier New,monospace">1200</text>
+  <text x="330" y="465" text-anchor="middle" font-size="8" fill="#8899b4" font-family="sans-serif">OTHER</text>
+
+  <rect x="380" y="390" width="60" height="62" fill="rgba(179,136,255,0.6)" rx="3"/>
+  <text x="410" y="383" text-anchor="middle" font-size="9" fill="#b388ff" font-family="Courier New,monospace">800</text>
+  <text x="410" y="465" text-anchor="middle" font-size="8" fill="#8899b4" font-family="sans-serif">NOISE</text>
+
+  <!-- Arrow -->
+  <text x="525" y="400" font-size="36" fill="#00ff41">&#x27A1;</text>
+
+  <!-- After -->
+  <rect x="580" y="305" width="420" height="170" rx="8" fill="rgba(0,255,65,0.02)" stroke="rgba(0,255,65,0.15)" stroke-width="1"/>
+  <text x="790" y="332" text-anchor="middle" font-size="13" fill="#00ff41" font-weight="bold" font-family="Courier New,monospace">&#x2714; 处理后 — SMOTE类别均衡</text>
+
+  <rect x="620" y="352" width="60" height="100" fill="rgba(0,255,65,0.6)" rx="3"/>
+  <text x="650" y="345" text-anchor="middle" font-size="9" fill="#00ff41" font-family="Courier New,monospace">6000</text>
+  <text x="650" y="465" text-anchor="middle" font-size="8" fill="#8899b4" font-family="sans-serif">NORMAL</text>
+
+  <rect x="700" y="352" width="60" height="100" fill="rgba(255,64,129,0.6)" rx="3"/>
+  <text x="730" y="345" text-anchor="middle" font-size="9" fill="#ff4081" font-family="Courier New,monospace">5500</text>
+  <text x="730" y="465" text-anchor="middle" font-size="8" fill="#8899b4" font-family="sans-serif">AF</text>
+
+  <rect x="780" y="352" width="60" height="100" fill="rgba(255,171,0,0.6)" rx="3"/>
+  <text x="810" y="345" text-anchor="middle" font-size="9" fill="#ffab00" font-family="Courier New,monospace">5200</text>
+  <text x="810" y="465" text-anchor="middle" font-size="8" fill="#8899b4" font-family="sans-serif">OTHER</text>
+
+  <rect x="860" y="352" width="60" height="100" fill="rgba(179,136,255,0.6)" rx="3"/>
+  <text x="890" y="345" text-anchor="middle" font-size="9" fill="#b388ff" font-family="Courier New,monospace">4800</text>
+  <text x="890" y="465" text-anchor="middle" font-size="8" fill="#8899b4" font-family="sans-serif">NOISE</text>
+
+  <!-- ============ FOOTER ============ -->
+  <text x="550" y="530" text-anchor="middle" font-size="10" fill="#556680" font-family="Courier New,monospace">// SMOTE: 在特征空间中插入合成少数类样本 &bull; 加权交叉熵: 对少数类赋予更高惩罚权重</text>
+  <text x="550" y="550" text-anchor="middle" font-size="10" fill="#556680" font-family="Courier New,monospace">// 目标: 提升模型对房颤(AF)等关键少数类的检测敏感性 &bull; 降低漏检率</text>
+  <text x="550" y="580" text-anchor="middle" font-size="9" fill="#556680" font-family="Courier New,monospace">// ECG_DATA_PIPELINE :: PREPROCESSING_SYSTEM v4.2</text>
+</svg>

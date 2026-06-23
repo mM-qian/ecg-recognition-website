@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECG心电识别 &#899 神经接口</title>
+  <link rel="stylesheet" href="css/global.css">
+  <style>
+    .hero-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.2; }
+    section { padding: 72px 0; }
+
+    .stat-number {
+      font-size: 2.8rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label { font-size: 0.9rem; color: var(--text-secondary); margin-top: 6px; }
+    .stats-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px; margin-top: 24px; }
+
+    .scenario-item { display: flex; gap: 32px; align-items: center; padding: 32px 0; border-bottom: 1px solid var(--glass-border); }
+    .scenario-item:last-child { border-bottom: none; }
+    .scenario-icon {
+      width: 80px; height: 80px; flex-shrink: 0; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(0, 229, 255, 0.08);
+      border: 1px solid rgba(0, 229, 255, 0.2);
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.1);
+    }
+    .scenario-text h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--neon-cyan); letter-spacing: 1px; }
+    .scenario-text p { color: var(--text-secondary); font-size: 0.92rem; }
+
+    .team-avatar {
+      width: 72px; height: 72px; border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; font-weight: 700;
+      border: 2px solid rgba(0, 229, 255, 0.3);
+      box-shadow: 0 0 16px rgba(0, 229, 255, 0.15);
+    }
+    .team-card h3 { font-size: 1rem; color: var(--text-primary); margin-bottom: 4px; }
+    .team-card p { font-size: 0.82rem; color: var(--text-secondary); }
+
+    .page-nav-card { display: block; text-align: center; }
+    .page-nav-card .nav-icon { font-size: 2.2rem; margin-bottom: 10px; }
+    .page-nav-card h4 { color: var(--text-primary); font-size: 1rem; margin-bottom: 4px; }
+    .page-nav-card p { color: var(--text-secondary); font-size: 0.82rem; }
+
+    @media (max-width: 768px) {
+      .scenario-item { flex-direction: column; text-align: center; }
+      .stats-grid { gap: 28px; }
+      .stat-number { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="scanlines"></div>
+
+<nav class="navbar">
+  <div class="nav-container">
+    <a href="index.html" class="logo">
+      <svg class="heart-icon" viewBox="0 0 28 28"><path d="M14 24S4 18 4 11a5 5 0 0 1 9-3.7A5 5 0 0 1 24 11c0 7-10 13-10 13z" fill="#ff4081"/></svg>
+      ECG&#x25B7;神经接口
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="菜单">&#9776;</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="index.html" class="active">&#x2395; 首页</a></li>
+      <li><a href="principles.html">&#x2609; 原理</a></li>
+      <li><a href="models.html">&#x2606; 模型</a></li>
+      <li><a href="demo.html">&#x25B6; 演示</a></li>
+      <li><a href="data.html">&#x2261; 数据</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" style="min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+  <canvas id="heroCanvas" class="hero-canvas"></canvas>
+  <div style="font-family:var(--font-mono);font-size:0.8rem;color:var(--neon-cyan);letter-spacing:4px;margin-bottom:8px;position:relative;z-index:1;">&#x25CF; SYS.ECG // NEURAL INTERFACE v4.2 &#x25CF;</div>
+  <h1>天池ECG四分类识别<br>量子神经分析系统</h1>
+  <p class="subtitle">深度学习驱动的ECG信号智能识别中枢 &mdash; 正常/房颤/异常/噪声 四维分类矩阵，赋能临床辅助诊断与可穿戴健康监测的全息数据生态</p>
+  <div class="hero-cta">
+    <a href="demo.html" class="btn btn-primary">&#x25B6; 启动全息演示</a>
+    <a href="principles.html" class="btn btn-outline">&#x2609; 了解原理</a>
+  </div>
+</header>
+
+<section style="background:var(--cyber-dark);">
+  <div class="page-container">
+    <h2 class="section-title">核心模块</h2>
+    <div class="grid-3" style="margin-top:32px;">
+      <div class="card feature-card">
+        <div class="feature-icon cyan">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.8"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <h3>ECG波形识别引擎</h3>
+        <p>搭载1D-CNN / LSTM / ResNet三重神经网络架构，实现ECG四分类毫秒级自动识别，输出全息诊断报告。</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon purple">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#b388ff" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <h3>深度神经网络矩阵</h3>
+        <p>三维架构对比分析 &mdash; 精度/速度/复杂度/可部署性 多维度雷达扫描，为医疗场景提供最优模型选型方案。</p>
+      </div>
+      <div class="card feature-card">
+        <div class="feature-icon green">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#00ff41" stroke-width="1.8"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        </div>
+        <h3>数据可视化矩阵</h3>
+        <p>天池ECG竞赛数据集全息投影：类别分布拓扑、SMOTE过采样对比、加权损失函数分析 &mdash; 数据科学全链路透视。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="page-container">
+    <h2 class="section-title">应用场景</h2>
+    <div class="scenario-item">
+      <div class="scenario-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00e5ff" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </div>
+      <div class="scenario-text">
+        <h3>&#x25B8; 临床辅助诊断</h3>
+        <p>在急诊/ICU等高压场景下对长时间连续ECG信号进行实时监测与异常波形自动标记。深度神经网络辅助医师快速定位房颤、室性早搏等危急心拍，显著缩短诊断时间窗口，提升急救响应效率。</p>
+      </div>
+    </div>
+    <div class="scenario-item">
+      <div class="scenario-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#b388ff" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="8" stroke-width="2"/></svg>
+      </div>
+      <div class="scenario-text">
+        <h3>&#x25B8; 可穿戴设备健康矩阵</h3>
+        <p>Apple Watch / 华为手环等设备已集成ECG采集模块。AI模型部署于边缘端，对用户日常心律数据进行持续分析，及时发现房颤风险并推送量子级精度就医建议，实现"被动就医"到"主动防御"的范式跃迁。</p>
+      </div>
+    </div>
+    <div class="scenario-item">
+      <div class="scenario-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#00ff41" stroke-width="1.5"><path d="M22 2l-8.2 8.2M13 2H2v11l9-9"/><path d="M18 14a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"/></svg>
+      </div>
+      <div class="scenario-text">
+        <h3>&#x25B8; 远程医疗与基层筛查网络</h3>
+        <p>便携式ECG设备采集信号，通过5G网络上传至云端AI平台自动分析，使偏远地区患者无需长途迁移即可获得专业级心电诊断报告，支撑分级诊疗体系的数据化建设。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--cyber-deep);">
+  <div class="page-container" style="text-align:center;">
+    <h2 class="section-title">系统指标</h2>
+    <div class="stats-grid">
+      <div><div class="stat-number">20,000+</div><div class="stat-label">心电信号片段</div></div>
+      <div><div class="stat-number">4</div><div class="stat-label">分类维度</div></div>
+      <div><div class="stat-number">3</div><div class="stat-label">神经网络架构</div></div>
+      <div><div class="stat-number">5</div><div class="stat-label">开发节点</div></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="page-container">
+    <h2 class="section-title">开发节点</h2>
+    <div class="grid-4" style="margin-top:32px;">
+      <div class="card team-card" style="text-align:center;padding:28px 20px;">
+        <div class="team-avatar" style="background:linear-gradient(135deg,rgba(0,229,255,.2),rgba(0,229,255,.05));color:var(--neon-cyan);">A</div>
+        <h3>节点A（主控）</h3>
+        <p>系统整合+门户开发</p>
+      </div>
+      <div class="card team-card" style="text-align:center;padding:28px 20px;">
+        <div class="team-avatar" style="background:linear-gradient(135deg,rgba(179,136,255,.2),rgba(179,136,255,.05));color:var(--neon-purple);">B</div>
+        <h3>节点B</h3>
+        <p>原理模块开发</p>
+      </div>
+      <div class="card team-card" style="text-align:center;padding:28px 20px;">
+        <div class="team-avatar" style="background:linear-gradient(135deg,rgba(255,64,129,.2),rgba(255,64,129,.05));color:var(--neon-pink);">C</div>
+        <h3>节点C</h3>
+        <p>模型模块开发</p>
+      </div>
+      <div class="card team-card" style="text-align:center;padding:28px 20px;">
+        <div class="team-avatar" style="background:linear-gradient(135deg,rgba(0,255,65,.2),rgba(0,255,65,.05));color:var(--neon-green);">D</div>
+        <h3>节点D</h3>
+        <p>演示模块开发</p>
+      </div>
+      <div class="card team-card" style="text-align:center;padding:28px 20px;">
+        <div class="team-avatar" style="background:linear-gradient(135deg,rgba(255,171,0,.2),rgba(255,171,0,.05));color:var(--neon-amber);">E</div>
+        <h3>节点E</h3>
+        <p>数据模块开发</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-bottom:80px;">
+  <div class="page-container" style="text-align:center;">
+    <h2 class="section-title">接入模块</h2>
+    <div class="grid-4" style="margin-top:32px;">
+      <a href="principles.html" class="card page-nav-card" style="padding:36px 20px;">
+        <div class="nav-icon">&#x2609;</div>
+        <h4>原理学习</h4>
+        <p>ECG信号基础</p>
+      </a>
+      <a href="models.html" class="card page-nav-card" style="padding:36px 20px;">
+        <div class="nav-icon">&#x2606;</div>
+        <h4>模型对比</h4>
+        <p>架构优劣分析</p>
+      </a>
+      <a href="demo.html" class="card page-nav-card" style="padding:36px 20px;">
+        <div class="nav-icon">&#x25B6;</div>
+        <h4>在线演示</h4>
+        <p>实时波形模拟</p>
+      </a>
+      <a href="data.html" class="card page-nav-card" style="padding:36px 20px;">
+        <div class="nav-icon">&#x2261;</div>
+        <h4>数据分析</h4>
+        <p>数据集可视化</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <p style="font-family:var(--font-mono);color:var(--neon-cyan);letter-spacing:1px;">&#x25CF; NEURAL_INTERFACE // ECG_RECOGNITION v4.2 &#x25CF;</p>
+  <p style="margin-top:8px;">本项目内容符合中国法律法规及学校规章制度 | 仅用于学术研究与教育展示</p>
+</footer>
+
+<script src="js/nav.js"></script>
+<script>
+  (function() {
+    var c = document.getElementById('heroCanvas');
+    var ctx = c.getContext('2d');
+    var w, h, offsetX = 0;
+    function resize() { w = c.width = c.offsetWidth; h = c.height = c.offsetHeight; }
+    resize();
+    window.addEventListener('resize', resize);
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 2;
+      ctx.lineJoin = 'round';
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#00e5ff';
+      ctx.beginPath();
+      var cy = h / 2;
+      for (var x = 0; x < w; x += 1) {
+        var t = (x + offsetX) * 0.02;
+        var y = cy + Math.sin(t) * 20 + Math.sin(t * 2.5) * 15 + Math.sin(t * 6) * 8;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        if (Math.abs(t - 4) < 0.5 && Math.abs(t - 4 - (Math.floor(t/8) * 8)) < 0.5) {
+          var spike = 30 * Math.exp(-Math.pow((t % 8) - 4, 2) * 10);
+          ctx.lineTo(x, cy - spike);
+        }
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      offsetX += 1;
+      requestAnimationFrame(draw);
+    }
+    draw();
+  })();
+</script>
+</body>
+</html>
